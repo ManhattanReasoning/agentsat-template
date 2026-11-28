@@ -1,0 +1,360 @@
+{
+  "label_basis": "result_gbd",
+  "manifest_sha256": "7890541e5a890250ee38fde41d66f24553745a74de5c536a35c2bfd03eb7e8b2",
+  "qualification": "Truth labels from the source benchmark database. These are NOT stored SAT witnesses or independent UNSAT proof certificates; the pinned v2 release includes 13 independently uncertified replacement UNSAT claims. Entrant SAT models are still checked against the original clauses by the trusted runner.",
+  "round": "alpha",
+  "rows": [
+    {
+      "cnf_sha256": "110ac5e350a065bdc2d97986e091c7ed9cc8d10e5dd3f5608401618066087c87",
+      "expected": "unsat",
+      "id": "MRB0-001"
+    },
+    {
+      "cnf_sha256": "1e2cc585dd8f804dda6540ccfb249566043f30d536d513cca68635978ef63bb7",
+      "expected": "sat",
+      "id": "MRB1-e234484c7f5f"
+    },
+    {
+      "cnf_sha256": "a1c018adc3b2f7fe5a319d6f07cb8d73c2fb0aa456458b4dd1d73bc7484696ce",
+      "expected": "sat",
+      "id": "MRB0-009"
+    },
+    {
+      "cnf_sha256": "14a232cc56fe164bba98501891983cc55181e13e1d80d865159362f20e1a62e9",
+      "expected": "unsat",
+      "id": "MRB0-017"
+    },
+    {
+      "cnf_sha256": "ed070d2f6b9e3c4f918b5412413b94e806c06005c2c308b17bc6a25ad1ebf5af",
+      "expected": "unsat",
+      "id": "MRB0-018"
+    },
+    {
+      "cnf_sha256": "5381345bd48b97e066bc3f7f4da52cf223f3bcb33ff862f3ec3e0a3f8bccf43b",
+      "expected": "unsat",
+      "id": "MRB1-814334f13f46"
+    },
+    {
+      "cnf_sha256": "6cb31572fb53de68cf16049961c43364a5c4bb789cfd4a876a94320996f3edc1",
+      "expected": "unsat",
+      "id": "MRB0-023"
+    },
+    {
+      "cnf_sha256": "32b47180ab685a8c741f2c84b7ccd9ea2b6c9f963e805122ac3f981e8c04a98e",
+      "expected": "unsat",
+      "id": "MRB0-027"
+    },
+    {
+      "cnf_sha256": "f40cb439dfd7373b23faad0060d573b7ba7abdc626968aa03f554264db086e81",
+      "expected": "sat",
+      "id": "MRB0-034"
+    },
+    {
+      "cnf_sha256": "b15bdf2acd29a6a149b96135c7d098e375600370ef63eefc22cdbe43b7d8eaa1",
+      "expected": "sat",
+      "id": "MRB0-035"
+    },
+    {
+      "cnf_sha256": "3bb04cc0e949fef4d2de76228b4980fb2f91da14cf819ce394c94e1fc1e87dc0",
+      "expected": "sat",
+      "id": "MRB0-036"
+    },
+    {
+      "cnf_sha256": "3c82a9302fec0366a10231fc82a920d24c995654696798a7fbc303c3551e226b",
+      "expected": "unsat",
+      "id": "MRB0-040"
+    },
+    {
+      "cnf_sha256": "01d9001a277069dd5f04f545c43311b47d3c40ecaed3c6ddb11a71263677aa97",
+      "expected": "sat",
+      "id": "MRB0-047"
+    },
+    {
+      "cnf_sha256": "c804baa21d659fafcc764f662d0e4a55b4712915120e7d416cf78aa21d095752",
+      "expected": "sat",
+      "id": "MRB0-049"
+    },
+    {
+      "cnf_sha256": "00eee105ae9f09666d4f282444d5bf73934b6eefb94be2c0f0848e152d9e5825",
+      "expected": "sat",
+      "id": "MRB0-052"
+    },
+    {
+      "cnf_sha256": "07c991c52bd42a424fa1e138fc37a5d883cd2936141b8835172c772829be71f7",
+      "expected": "sat",
+      "id": "MRB0-058"
+    },
+    {
+      "cnf_sha256": "781de96da30c55282d245a7131be7f33ba49b0ccc38906dc29d3cf04de9fdc16",
+      "expected": "sat",
+      "id": "MRB0-059"
+    },
+    {
+      "cnf_sha256": "6dfc372aeef5c19a65291f668b50d4620e4c8cf4400e85ffb66c0d18c83bffd9",
+      "expected": "sat",
+      "id": "MRB0-061"
+    },
+    {
+      "cnf_sha256": "cb6f2a61a6f686ac78549578365e4f3f80f4de3874d35175dbe54913dafab65f",
+      "expected": "sat",
+      "id": "MRB0-062"
+    },
+    {
+      "cnf_sha256": "5e45bb80c19180eb902e188801c69ee6d49f69ea3f355c4d9507fad72ee7944b",
+      "expected": "sat",
+      "id": "MRB1-7c20b454847c"
+    },
+    {
+      "cnf_sha256": "82b9ac53090580b5fa5ae5a233f129ec75e0406fa48ddb46ccb0d76d57963e52",
+      "expected": "sat",
+      "id": "MRB0-066"
+    },
+    {
+      "cnf_sha256": "41b7ab89c9d0a83e85beb9344bd32471b3f35c7f479f6ab92ac6e5aff7fb3ead",
+      "expected": "unsat",
+      "id": "MRB0-068"
+    },
+    {
+      "cnf_sha256": "17a052f48f52ef5b76e0cca52bc5d9b30810424684a5bbd49d8e807153cb9ab4",
+      "expected": "unsat",
+      "id": "MRB0-074"
+    },
+    {
+      "cnf_sha256": "6057320ac72b1d9a361148faa10dbe76a1df8a8819335c7b613803709f5ed53b",
+      "expected": "unsat",
+      "id": "MRB0-076"
+    },
+    {
+      "cnf_sha256": "26e8890e70738526d5251c9f8a7e83117cce393cc19e7f1e6260977ce1a3b7f1",
+      "expected": "unsat",
+      "id": "MRB0-083"
+    },
+    {
+      "cnf_sha256": "6d194d2f8a49b0a3eecf25f21445bc4e5ff0e4b13825b34c1180fde74b0a53fb",
+      "expected": "unsat",
+      "id": "MRB0-084"
+    },
+    {
+      "cnf_sha256": "a976926167637d80989f104b79c31fbc9821d7c82e71a3a74dffdb2b01fda81e",
+      "expected": "unsat",
+      "id": "MRB0-086"
+    },
+    {
+      "cnf_sha256": "4f67d895b9faabc983934cf1ce8233a666b88e8dc62937719fa24e2b41a10de7",
+      "expected": "unsat",
+      "id": "MRB0-088"
+    },
+    {
+      "cnf_sha256": "7537b4bcb122b1d1f751267e69c24722b4bd08dc4dd324f4ba8d3f78caa50ab9",
+      "expected": "unsat",
+      "id": "MRB0-089"
+    },
+    {
+      "cnf_sha256": "43610b90f01b816c1d8a1be5163090259192e3cc15e0ce9adc60df61a07765cc",
+      "expected": "unsat",
+      "id": "MRB0-090"
+    },
+    {
+      "cnf_sha256": "8d94924bef8978b28a2bf95472556b280bef5d98b6833c6db33554098f52d2d8",
+      "expected": "sat",
+      "id": "MRB0-094"
+    },
+    {
+      "cnf_sha256": "4d745f447167292cfdf65e1cfc14923bac57e1aaa61703ed39a82057e7d79008",
+      "expected": "unsat",
+      "id": "MRB1-7aaf3275cbe2"
+    },
+    {
+      "cnf_sha256": "00d0397e38f6ed644f8b2b5cae2058e2815f6df0e0daf513d95ad32590394607",
+      "expected": "sat",
+      "id": "MRB0-100"
+    },
+    {
+      "cnf_sha256": "de2f62c1ac0a89a9f18a77d0bf00158a8b8df43a1ba9215aa890c2f2ad983c9c",
+      "expected": "unsat",
+      "id": "MRB0-101"
+    },
+    {
+      "cnf_sha256": "d74756687c2e771621e2b12df485074a29995a5ec63a054dd262216aef987050",
+      "expected": "sat",
+      "id": "MRB0-102"
+    },
+    {
+      "cnf_sha256": "04995ae7b55658ee8b6c8f220712d5c5f8c295585ce64cd525cdac88e57d6fc5",
+      "expected": "unsat",
+      "id": "MRB1-80323cb8c560"
+    },
+    {
+      "cnf_sha256": "8020990ff906e9b2f7ec72652da7db736d90db4170e104a888454dffa583aa88",
+      "expected": "unsat",
+      "id": "MRB0-106"
+    },
+    {
+      "cnf_sha256": "21137d85fa8ae64830504ba3bd15ddc5dbffd806d55c225a86547d0a5d09e968",
+      "expected": "unsat",
+      "id": "MRB0-111"
+    },
+    {
+      "cnf_sha256": "3949d64a9edec5d5289432a3993c8e0d034829d48d6122e3d47ff412640da63b",
+      "expected": "sat",
+      "id": "MRB0-112"
+    },
+    {
+      "cnf_sha256": "bfeeea739b5804dd156fdf98ca9cbb3422d47f02813bd756d41f30e87559a6ed",
+      "expected": "sat",
+      "id": "MRB1-3bfa92996634"
+    },
+    {
+      "cnf_sha256": "08e67a08beac94fb77116a808ba4494ba606d0eda1b4bd8d879afb451b169f7d",
+      "expected": "unsat",
+      "id": "MRB0-129"
+    },
+    {
+      "cnf_sha256": "8c94fd728fe8cda5d50bcc634b745ea6eb405e00a5d9cf0566916bdd21982145",
+      "expected": "unsat",
+      "id": "MRB0-130"
+    },
+    {
+      "cnf_sha256": "398bbfbf5c21801642915c45ead6d229dca0062e6d3cfad2e4c73ea6d6a75a03",
+      "expected": "unsat",
+      "id": "MRB0-131"
+    },
+    {
+      "cnf_sha256": "7424a1a70adef09153081491a00b3f6efcb9873405f2ed456fdc5ab0f7c6b4ed",
+      "expected": "sat",
+      "id": "MRB1-5457c05649be"
+    },
+    {
+      "cnf_sha256": "a6f94907104bbe566c45a723f0913ff6a3453ddf7c07c4cbcdec258c13739ef5",
+      "expected": "unsat",
+      "id": "MRB1-b5aaab86d168"
+    },
+    {
+      "cnf_sha256": "662388659da4d5d1c587a78550030eef0d6d645715958073dbe39cb19a7e7c1c",
+      "expected": "unsat",
+      "id": "MRB0-148"
+    },
+    {
+      "cnf_sha256": "0809d3fa1ae9f08829837567fd0b639af52281e5071280197e08a94552b942f5",
+      "expected": "sat",
+      "id": "MRB0-149"
+    },
+    {
+      "cnf_sha256": "a37a3f891d438d859c3285a1236ddc3d4e92cc50bb6e5dd74f1e3390c999400b",
+      "expected": "sat",
+      "id": "MRB0-151"
+    },
+    {
+      "cnf_sha256": "8e35ce4c0f71d6e0dd1b130f637ac9b742b3aab9abd4f1dd236ec1be211b7834",
+      "expected": "sat",
+      "id": "MRB0-152"
+    },
+    {
+      "cnf_sha256": "e0c761703826be3a2d61919f0c060dd2488ff084e0d84133c244308776f6106e",
+      "expected": "sat",
+      "id": "MRB1-5c8f4e54e195"
+    },
+    {
+      "cnf_sha256": "5d8f5a621357cac8ba878c6c81c2606c010d44d8c8a5c4a5a86a36566c5e7b0d",
+      "expected": "sat",
+      "id": "MRB0-154"
+    },
+    {
+      "cnf_sha256": "b30e2e6cf5d8f520a66353a9fff18614b08d8f1a99a4bfddb6243b5c4b19beeb",
+      "expected": "unsat",
+      "id": "MRB0-155"
+    },
+    {
+      "cnf_sha256": "816fa4267e138a172d11612c5d2b9282d842720d715e4019c6d79cb189e59a23",
+      "expected": "unsat",
+      "id": "MRB0-156"
+    },
+    {
+      "cnf_sha256": "035dfcd140d0abcdbcc82a44672cd0aa7c1eba25749d79808941d20aab4d49b4",
+      "expected": "unsat",
+      "id": "MRB0-159"
+    },
+    {
+      "cnf_sha256": "b2204a649dc3e6d87980e72a325cb3bcb5cf7e32b947be1bda8a6e957983c235",
+      "expected": "unsat",
+      "id": "MRB0-160"
+    },
+    {
+      "cnf_sha256": "b049c0e2e5d756300fe0b9624a0bc5a4fa35d1d42b057f6613380b2b1a686d11",
+      "expected": "unsat",
+      "id": "MRB0-169"
+    },
+    {
+      "cnf_sha256": "5938907fdbabbb91c5a5e0e39ce9c827f2776e6f38706f05112d2134e0afef66",
+      "expected": "unsat",
+      "id": "MRB0-171"
+    },
+    {
+      "cnf_sha256": "be5b6d7ad2bfbeded78b464550d21062d8636c82a1de03859f308d46ad846fe6",
+      "expected": "sat",
+      "id": "MRB0-172"
+    },
+    {
+      "cnf_sha256": "899bc10a4a763ab6f521eed9210802924c93d56ac5df59efff6350c5fb61459a",
+      "expected": "sat",
+      "id": "MRB0-173"
+    },
+    {
+      "cnf_sha256": "e356fe4a897c859a3f2e40acefcdfa568d914b5a6fe6ff2d9968dcef8318a4c1",
+      "expected": "sat",
+      "id": "MRB0-174"
+    },
+    {
+      "cnf_sha256": "53b9c9f887bb63d46dab89c0a6740844bb70fc5ab5c0cd013f46062f75871ee7",
+      "expected": "sat",
+      "id": "MRB0-177"
+    },
+    {
+      "cnf_sha256": "48a53fcd6429e09965b58a71e609440c140682bc233226179bbefea4afab09b7",
+      "expected": "unsat",
+      "id": "MRB0-180"
+    },
+    {
+      "cnf_sha256": "9de7a4b84d260e7916e01cd76195e3912165f6f6c5d4d133d30181088f099280",
+      "expected": "unsat",
+      "id": "MRB0-181"
+    },
+    {
+      "cnf_sha256": "8b4ae75c6ce6122a700c656b23e06f514a493ae086a96d0a7d379b17c5f7440a",
+      "expected": "sat",
+      "id": "MRB0-186"
+    },
+    {
+      "cnf_sha256": "78b658d01feb98d112e25a0454a83977d1e71a441f4f72353128978710c27327",
+      "expected": "sat",
+      "id": "MRB0-195"
+    },
+    {
+      "cnf_sha256": "807e04a10a6ea2776efec3eda69848de06be7c84a1daa7067f5592486b212459",
+      "expected": "unsat",
+      "id": "MRB0-196"
+    },
+    {
+      "cnf_sha256": "0562157958c4f5d5d3bd6199d0d613cfa1c7059f697f05ab424a192cb1169cbd",
+      "expected": "sat",
+      "id": "MRB1-994783ef4ed3"
+    },
+    {
+      "cnf_sha256": "ad3a8753d83049d06532624b83e82753735fd44a4080132303edf3ff93dd276e",
+      "expected": "sat",
+      "id": "MRB0-206"
+    },
+    {
+      "cnf_sha256": "1071939428a8d120d57ab0552a23fd9b0f8d329ebd01baebd005cae4d41dd15a",
+      "expected": "unsat",
+      "id": "MRB0-207"
+    },
+    {
+      "cnf_sha256": "c2433d34abcb81f0a72108fe72c67ff66b1ee567087d37a2d695df1dfd2c1287",
+      "expected": "unsat",
+      "id": "MRB0-208"
+    }
+  ],
+  "schema": "fpsat-answer-store/1",
+  "split_policy_sha256": "41b9fa4d066f48dd32dfcce4ff6284ca0cc088eb9e924819e7f8792f935f2171"
+}

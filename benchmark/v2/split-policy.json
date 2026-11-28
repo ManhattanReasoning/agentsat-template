@@ -1,0 +1,237 @@
+{
+  "allocation": {
+    "method": "range-constrained instance-level MILP over the frozen balance rules, run once at planning time; this file freezes its result",
+    "model": {
+      "constraints": [
+        "rule 1 exact public totals: instances 70, SAT 33, kissat-cap solved 45, minisat-cap solved 22 (solved means status in {sat, unsat}; limit is unsolved)",
+        "rule 2 quota bounds: for every constrained stratum with full count C, C//3 <= public count <= (C+2)//3",
+        "rule 3 complete empirical-CDF bound: for literals, fixed_bits, clause_bits, learnt_bits at every distinct full-corpus value t, abs(3*public_count(value<=t) - full_count(value<=t)) <= 6",
+        "rule 4 endpoint strata: per the same four metrics, lower stratum value <= sorted_full_values[1] and upper stratum value >= sorted_full_values[-2] (sorted with repetitions) each satisfy the quota bound and occur in both partitions",
+        "per-family split accounting: 0 <= c_f - n_f*a_f <= n_f*s_f and a_f + s_f <= 1"
+      ],
+      "decision_variables": "binary x_i per instance (public membership); per family f with size n_f and public count c_f = sum(x_i over f): binary a_f, s_f",
+      "objective": "minimize sum(s_f), the number of families split across partitions",
+      "rules_freeze_note": "family names and instance IDs were not inputs to the model; they were bound after optimization",
+      "track_representation_rule": "every source-track label occurs at least once in both partitions; satisfied by the optimal incumbent, so the optimum remains 9 with this rule added"
+    },
+    "optimality_scope": "optimal for these chosen balance constraints, not across all possible definitions of similarity",
+    "result": {
+      "dual_bound": 9,
+      "objective": 9,
+      "relative_gap": 0.0,
+      "status": "optimal",
+      "status_code": 0
+    },
+    "shared_families": {
+      "coloring": [
+        6,
+        7
+      ],
+      "heule-nol": [
+        5,
+        5
+      ],
+      "minimum-disagreement-parity": [
+        2,
+        8
+      ],
+      "mutilated-chessboard": [
+        2,
+        3
+      ],
+      "random": [
+        3,
+        8
+      ],
+      "random-planted-solution": [
+        6,
+        6
+      ],
+      "register-allocation": [
+        4,
+        7
+      ],
+      "sgen": [
+        3,
+        8
+      ],
+      "tseitin-formulas": [
+        7,
+        2
+      ]
+    },
+    "superseded_candidates": "Earlier 7/8-family candidates did not constrain range endpoints; the 8-family candidate placed both 16278-variable instances in public. They are superseded, not alternative implementation choices."
+  },
+  "balance_rules": {
+    "cdf_bound": "abs(3*public_count(value<=t) - full_count(value<=t)) <= 6 at every distinct full-corpus value t",
+    "cdf_metrics": [
+      "literals",
+      "fixed_bits",
+      "clause_bits",
+      "learnt_bits"
+    ],
+    "constrained_strata": [
+      "tier (S, S-tight, M-low, M-high)",
+      "tier x truth (eight cells)",
+      "category (main, crafted, random)",
+      "every source-track label (whitespace-separated token set per instance; multilabel, no disjoint-share or identical-proportion requirement; the 42 historical all-track labels are not constrained)",
+      "literal-occurrence bins with edges 2048/4096/8192/16384/32768 (boundary values enter the higher bin)",
+      "each solver's sat-solve and unsat-solve counts (limit is the unsolved complement)",
+      "joint solve classes (neither, minisat-only, kissat-only, both)",
+      "each solver's solved-only conflict-work bins with edges 1000/10000/100000/1000000 (limit records, including 10000001-conflict MiniSat rows, are excluded; counters are solver-specific and not cross-solver normalized difficulty)",
+      "each solver's logical-stress count (positive memory reductions or peak above a positive modeled cap)",
+      "memory-quintile bins of fixed_bits, clause_bits, learnt_bits from ecp5_budget.params using the persisted full-corpus numerators"
+    ],
+    "endpoint_rule": "per cdf metric: lower stratum value <= sorted_values[1], upper stratum value >= sorted_values[-2] with all 210 values sorted including repetitions; every instance tied at a cutoff is in the stratum; each stratum satisfies the quota bound and occurs in both partitions",
+    "incidence_difference_bounds": {
+      "private_vs_full_max": "2/420",
+      "public_vs_full_max": "2/210",
+      "public_vs_private_max": "2/140",
+      "semantics": "proportion differences over each partition's own instance denominator; conditional percentages within subgroups are separately labeled and are not covered by these bounds"
+    },
+    "not_balanced": "CPU/wall times from mixed hosts are not balanced; tier capacity classes are not observed solver difficulty",
+    "quota": "for every constrained stratum with full count C: C//3 <= public <= (C+2)//3; private = C - public",
+    "representation": [
+      "every source-track label occurs at least once in both partitions, including the two-instance random_2016 stratum",
+      "all eight tier x truth cells are nonempty on both sides",
+      "exactly the nine shared families listed in allocation.shared_families may overlap; no other family may appear in both partitions"
+    ],
+    "solver_configs": [
+      "kissat-cap",
+      "minisat-cap"
+    ]
+  },
+  "baseline_basis": "original-order",
+  "expected": {
+    "private": {
+      "instances": 140,
+      "kissat_solved": 90,
+      "minisat_solved": 43,
+      "sat": 66
+    },
+    "public": {
+      "instances": 70,
+      "kissat_solved": 45,
+      "minisat_solved": 22,
+      "sat": 33
+    }
+  },
+  "limitations": [
+    "V2 is already public; private membership is recoverable as the public complement, and family separation would not make the underlying data unseen.",
+    "Clause shuffling is cosmetic obfuscation: sorting clauses gives an easy order-independent fingerprint.",
+    "Unique range endpoints cannot appear in both disjoint partitions; the single 56810-literal maximum is necessarily one-sided.",
+    "Nine shared families is the proved minimum under the chosen range-aware balance constraints; 47 of 56 families remain exclusive to one partition.",
+    "The public packet's evidence is the original-order capped v2 baseline; no transformed-order measurement exists or is claimed.",
+    "The pinned v2 release carries 13 independently uncertified replacement UNSAT claims; this split adds no new certification and retags no hash-bound certificates.",
+    "Memory figures are logical structural/model measurements (ecp5_budget idealized clause-store bits), not physical RAM or RSS."
+  ],
+  "memory_quintiles": {
+    "denominator": 5,
+    "method": "Full-corpus quintile thresholds with exact integer arithmetic: for sorted full values v and k = 1..4, i, r = divmod((len(v)-1)*k, 5); threshold numerator = (5-r)*v[i] + r*v[i+1] over denominator 5. An instance is in bin sum(5*value >= numerator for numerator in thresholds); equality enters the higher bin. Thresholds are computed from all 210 rows, never separately per partition.",
+    "threshold_numerators": {
+      "clause_bits": [
+        16265085,
+        16640120,
+        16719280,
+        16765990
+      ],
+      "fixed_bits": [
+        747556,
+        1627915,
+        3157437,
+        5362314
+      ],
+      "learnt_bits": [
+        11502962,
+        13707843,
+        15237365,
+        16117724
+      ]
+    }
+  },
+  "private_count": 140,
+  "private_transform": "clause-order-v1",
+  "public_count": 70,
+  "public_ids": [
+    "MRB0-001",
+    "MRB0-009",
+    "MRB0-017",
+    "MRB0-018",
+    "MRB0-023",
+    "MRB0-027",
+    "MRB0-034",
+    "MRB0-035",
+    "MRB0-036",
+    "MRB0-040",
+    "MRB0-047",
+    "MRB0-049",
+    "MRB0-052",
+    "MRB0-058",
+    "MRB0-059",
+    "MRB0-061",
+    "MRB0-062",
+    "MRB0-066",
+    "MRB0-068",
+    "MRB0-074",
+    "MRB0-076",
+    "MRB0-083",
+    "MRB0-084",
+    "MRB0-086",
+    "MRB0-088",
+    "MRB0-089",
+    "MRB0-090",
+    "MRB0-094",
+    "MRB0-100",
+    "MRB0-101",
+    "MRB0-102",
+    "MRB0-106",
+    "MRB0-111",
+    "MRB0-112",
+    "MRB0-129",
+    "MRB0-130",
+    "MRB0-131",
+    "MRB0-148",
+    "MRB0-149",
+    "MRB0-151",
+    "MRB0-152",
+    "MRB0-154",
+    "MRB0-155",
+    "MRB0-156",
+    "MRB0-159",
+    "MRB0-160",
+    "MRB0-169",
+    "MRB0-171",
+    "MRB0-172",
+    "MRB0-173",
+    "MRB0-174",
+    "MRB0-177",
+    "MRB0-180",
+    "MRB0-181",
+    "MRB0-186",
+    "MRB0-195",
+    "MRB0-196",
+    "MRB0-206",
+    "MRB0-207",
+    "MRB0-208",
+    "MRB1-3bfa92996634",
+    "MRB1-5457c05649be",
+    "MRB1-5c8f4e54e195",
+    "MRB1-7aaf3275cbe2",
+    "MRB1-7c20b454847c",
+    "MRB1-80323cb8c560",
+    "MRB1-814334f13f46",
+    "MRB1-994783ef4ed3",
+    "MRB1-b5aaab86d168",
+    "MRB1-e234484c7f5f"
+  ],
+  "schema": "porcobench-competition-split/1",
+  "source_pins": {
+    "ecp5_budget_sha256": "bcc38542074d130a25e24dfcc4295898460ec6bb1e9a951672a5ddf59314e81d",
+    "manifest_v2_sha256": "70427069244d56b0754c448468fcc0c80429720dac3a1840f0f18e35fad66e10",
+    "provenance_sha256": "a81ee62d7f5b288f16d2b95ab677d8c9f1e51a81e6543cd40e68ab114b3d6d6a",
+    "release_archive_sha256": "841078a82250859e2709f76500f5c675fc1914e13bef45e535180c5d2673cf54",
+    "results_sha256": "2433f5fbe78137cad8de852a8634369ba8ddcb3042bd75e5c71d97930d7e2207",
+    "source_packet_manifest_v2_sha256": "70427069244d56b0754c448468fcc0c80429720dac3a1840f0f18e35fad66e10"
+  },
+  "source_version": "v2"
+}
