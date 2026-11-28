@@ -33,7 +33,7 @@ Then:
 
 The runner talks to your design through a fixed register map: it writes the instance size, streams the clauses in, writes `START`, and polls `STATUS` until your design reports SAT, UNSAT, or the time limit passes. It reads any satisfying assignment back one literal at a time, and checks it against the original clauses. `design.py` handles all of that. Your `Solver` sees a small interface instead: a start pulse, the instance size, a stream of clause words, and an abort level. It gives back done, rejected, a result, and the model one variable at a time.
 
-The full register map, including `abort`, is in [`docs/register_map_v1.md`](docs/register_map_v1.md). The rules are on the competition site's Rules page, and the platform docs are at https://docs.manhattanreasoning.com.
+The full register map, including `abort`, is in [`docs/register_map_v1.md`](docs/register_map_v1.md). The [rules](docs/rules.md), [methodology](docs/methodology.md) and [public benchmark](benchmark/) are in this repository, and the platform docs are at https://docs.manhattanreasoning.com.
 
 ## Things to know
 
@@ -58,7 +58,7 @@ The full register map, including `abort`, is in [`docs/register_map_v1.md`](docs
    git push origin submission-1
    ```
 
-   We build the exact commit the tag points to. A tag is read once, so moving it later does nothing; push a new tag instead. Your team gets one entry per UTC day.
+   We build the exact commit the tag points to. A tag is read once, so moving it later does nothing; push a new tag instead. Your team gets one entry per UTC day; during the beta, it may enter again 3 hours after its last entry.
 5. We then run a pre-flight check in the evaluation image: build, timing, fit, register-map conformance, abort and correct answers.
 
 Your repository must be public at submission, and your results and bitstream are published.
