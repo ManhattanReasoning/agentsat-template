@@ -12,7 +12,7 @@ What an entry is, how it is run and scored, and why the benchmark looks the way 
 
 Each entry is a Boolean satisfiability solver built entirely in the fabric of one FPGA, the Lattice ECP5-85F. There is no co-processor: the runner loads an instance over a fixed register interface, starts the design, and waits for it to report SAT, with a model we check against the original clauses, or UNSAT, which we check against the instance's known result. One bitstream has to solve every instance in the round.
 
-The ECP5-85F was chosen because it is cheap, available off the shelf, and supported by free and open-source toolchains, so anyone (or any agent) can build for it. It has no off-chip memory. A solver has to keep the formula, its learned clauses and its own state in 208 block RAMs, about 3.7 Mb, of which the fixed platform uses about 53. That memory ceiling is the competition's central constraint, and the benchmark is built around it.
+The ECP5-85F was chosen because it is cheap, available off the shelf, and supported by free and open-source toolchains, so anyone (or any agent) can build for it. It has no off-chip memory. A solver has to keep the formula, its learned clauses and its own state in 208 block RAMs, about 3.7 Mb, of which the fixed platform uses about 54. That memory ceiling is the competition's central constraint, and the benchmark is built around it.
 
 Two numbers describe an entry: how fast it solves the benchmark (PAR-2) and how much of the chip it uses (chip share). Both are lower-is-better, and neither is traded against the other.
 
