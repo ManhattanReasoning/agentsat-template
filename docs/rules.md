@@ -32,7 +32,7 @@ An entry's **chip share** is the arithmetic mean of its four entry-used/full-dev
 
 chip share = ¼ · ( logic used / 83640 + FF used / 83640 + BRAM used / 208 + DSP used / 156 )
 
-- The solver runs on **its own clock**; the fixed SoC bus runs at 50 MHz. The campaign records its timing basis: `soc` for runner-reported cycle-counter timing, or interim `host` elapsed time. The frontend preserves these labels and recorded seconds; it does not derive new times from cycles.
+- The solver runs on **its own clock**; the fixed SoC bus runs at 50 MHz. Solve time is measured by the SoC: it counts design-clock cycles from an accepted `START` to `DONE` or `REJECTED`, and divides the count by the achieved design clock (register map section 9). Official builds always include this counter. The campaign records its timing basis: `soc` for this cycle-counter timing, or `host` elapsed time, which is used only for a build without the counter. The frontend preserves these labels and recorded seconds; it does not derive new times from cycles.
 - There is **no off-chip memory** available to the solver beyond the fixed interface; clause storage lives in on-chip resources.
 - Logical clause-store budgets are capacity constraints, **not** device utilization. Missing resource reports and unknown timing/fit diagnostics stay unavailable, never zero or an invented validation failure. Resource-number repeatability remains an open backend policy item.
 
@@ -52,7 +52,7 @@ The benchmark holds 210 instances in 56 families, frozen in a published split po
 
 ## 4. Scoring
 
-- **Recorded solve time.** Campaign outcomes and seconds come from the backend runner, excluding instance loading and model readback. Timing basis is shown alongside the measurements, so interim host timing is not mislabeled as a SoC measurement.
+- **Recorded solve time.** Campaign outcomes and seconds come from the backend runner, excluding instance loading and model readback. Timing basis is shown alongside the measurements, so host timing is not mislabeled as a SoC measurement.
 - **One run.** Each entry is evaluated in a single run per instance. Best-of repetitions are not selected, and rounds are never merged or averaged.
 - **Backend outcome authority.** The frontend does not reclassify a reported outcome at the time limit. The current backend contributes `min(time_s, T)` for `sat_ok`/`unsat_ok` with a recorded time, and `2T` otherwise. Each snapshot carries its declared limit; the default is 5000 s.
 - **PAR-2.** Backend-published PAR-2 and ranks are preserved, not reconstructed from rounded exports. A published full round has 70 instances for alpha or 140 for final. Incomplete or mismatched campaign exports are not silently treated as complete rounds.

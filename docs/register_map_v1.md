@@ -71,6 +71,8 @@ If both bits are written together, `ABORT` wins and `START` is ignored. The othe
 
 `BUSY`, `DONE` and `REJECTED` are mutually exclusive. When all three are 0, the design is idle. The other bits read as 0.
 
+Reading `STATUS` MUST have no side effects. The SoC reads it on its own, continuously while the bus is otherwise free (section 9), and those reads must not change what the design does.
+
 ### 3.3 `RESULT` (word 2, read-only)
 
 | Value | Meaning |
@@ -121,7 +123,7 @@ The runner checks the model against the original clauses of the DIMACS file.
 
 A 64-bit count of design-clock cycles, `CYCLES_HI:CYCLES_LO`, kept by the SoC wrapper around the entry (section 9). The entry does not implement these words. It never sees accesses to them, cannot change what they read, and so cannot misreport its solve time. Writes to them are ignored.
 
-The counter starts at an accepted `START` and stops when the solve ends. The solve time for scoring is `cycles / f_design`, where `f_design` is the design clock's achieved frequency recorded for the build (section 9). To read a 64-bit value while the counter is running, read `CYCLES_HI`, then `CYCLES_LO`, then `CYCLES_HI` again, and retry if the two `CYCLES_HI` reads differ. After the counter has stopped no retry is needed.
+The counter starts at an accepted `START` and stops when the solve ends. The solve time for scoring is `cycles / f_design`, where `f_design` is the design clock's achieved frequency recorded for the build (section 9). To read a 64-bit value while the counter is running, read `CYCLES_HI`, then `CYCLES_LO`, then `CYCLES_HI` again, and retry if the two `CYCLES_HI` reads differ. The two halves are not latched together, so this retry is what makes a read taken while the counter runs consistent. After the counter has stopped no retry is needed.
 
 ### 3.9 `MAX_VARS`, `MAX_CLAUSES`, `MAX_LITS` (words 12-14, read-only)
 
@@ -194,16 +196,35 @@ A reference testbench (simulation) accompanies this document. It lives with the 
 
 ## 9. Solve-time measurement (SoC side)
 
-**Platform status:** the wrapper counter described here is not in the SoC today. It is a required platform change, and until it lands the runner measures time on the host.
+**Platform status:** the SoC implements this wrapper. It is built in when a build asks for it. Every official build does, so entrants do nothing. To use it in your own builds, see "Testing the counter" at the end of this section. A build without it forwards words 10-11 to the entry like any other word, so they then read whatever the entry returns for them.
 
 Solve time is measured by the SoC, outside the entry. The SoC's own module around the entry (the wrapper) sits on the design side of the clock-domain bridge, in the design clock domain, between the bridge and `user_design`. It passes every access through to the entry, except words 10-11, which it answers itself.
 
 - **Counter:** a 64-bit counter of design-clock cycles. It cannot be written by the entry, and accesses to words 10-11 are never forwarded, so the entry cannot see or change it.
-- **Start:** the counter is cleared to 0 and starts when the wrapper forwards a `START` write while the last `STATUS` it observed was idle. Loading is never counted.
+- **Start:** a `START` is accepted when the wrapper forwards a `CTRL` write with `START` = 1 and `ABORT` = 0, the entry acknowledges it, and the last `STATUS` the wrapper itself read was idle. The counter is then cleared to 0 and starts. Only the wrapper's own `STATUS` reads count; the runner's reads are not observed. This mirrors the entry's own rule (section 3.1), so a `START` the entry ignores is not counted either. Loading is never counted.
 - **Stop:** whenever the bus to the entry is idle, the wrapper reads `STATUS` from the entry itself. It stops the counter when it sees `DONE` or `REJECTED`, and on any `ABORT` write. The counter keeps its stopped value until the next accepted `START`. The detection delay is a few design-clock cycles. The entry influences the stop only through its own `STATUS`, the same trust placed in `RESULT`.
-- **Read:** the runner reads words 10-11 through the normal register path, after the counter has stopped, and while `BUSY` to enforce the limit.
-- **Time:** solve time in seconds is `cycles / f_design`. `f_design` is the achieved frequency of the design clock, which is what the PLL actually produces. It can differ from the requested frequency by up to the PLL solver's tolerance (about 1%), so the build MUST record the achieved frequency, not the requested one, in the build record (C4), and the runner MUST divide by that value.
+- **Read:** the runner reads words 10-11 through the normal register path, after the counter has stopped, and while `BUSY` to enforce the limit. While the counter runs it uses the HI, LO, HI retry of section 3.8.
+- **Abort, then the next instance:** after an `ABORT` the runner waits until it reads `STATUS` idle before it loads and starts the next instance. The wrapper reads `STATUS` whenever the bus is free, so by the time that `START` arrives it has long since seen idle too, and the `START` is accepted.
+- **Time:** solve time in seconds is `cycles / f_design`. `f_design` is the achieved frequency of the design clock, which is what the PLL actually produces. It can differ from the requested frequency by up to the PLL solver's tolerance (about 1%), so the build MUST record the achieved frequency, not the requested one, in the build record (C4), and the runner MUST divide by that value. The platform reports it for every build, and a re-clocked variant of a build is named by its achieved rate.
 - **Limit:** the runner enforces the time limit `T` = 5,000 s by aborting once the counter reaches `T * f_design` cycles. Overshoot is the runner's polling delay, and a timed-out instance is scored as `T` regardless.
+
+### Testing the counter
+
+The platform SDK (`manhattan-reasoning-gym` 0.5.0 or later) asks for the counter with one option, for cloud builds and for local builds uploaded with `mrg run --local`:
+
+```sh
+mrg run app.py --solve-cycle-counter          # or: --local --solve-cycle-counter
+```
+
+```python
+app = mrg.App("fpsat", design="design.py", sys_clk_freq=60_000_000, solve_cycle_counter=True)
+app.write(0x0, 1)                     # CTRL.START, after loading an instance
+while not app.read(0x4) & 0b110:      # STATUS.DONE | STATUS.REJECTED
+    pass
+seconds = app.solve_cycles() / app.design_clock_hz
+```
+
+`app.solve_cycles()` reads words 10-11 with the section 3.8 retry. `app.design_clock_hz` is the achieved design clock that the platform reports for the build, and `app.has_solve_cycle_counter` says whether the build has the counter. `mrg job <id>` shows both. Setting `MRG_SOLVE_CYCLE_COUNTER=1` has the same effect as the option.
 
 ## 10. Differences from PigWeedSAT
 
@@ -212,3 +233,4 @@ PigWeedSAT (the baseline entry) implements a different register map, with config
 ## 11. Changelog
 
 - **v1:** first draft. The solve-cycle counter lives in the SoC wrapper and counts design-clock cycles. It is read at words 10-11, which the wrapper answers itself. Time is `cycles / f_design`, with the achieved PLL frequency recorded at build time. `MODEL_DATA` is aliased across words 256-511 for bulk readback, as in PigWeedSAT.
+- **v1 clarifications (2026-11-29, no change to the map):** `STATUS` reads have no side effects (3.2). Section 9 now defines what counts as an accepted `START` (only the wrapper's own `STATUS` reads count) and how the runner orders an `ABORT` and the next `START`. The counter halves are not latched together, so live reads need the retry (3.8). The platform now implements the counter.
