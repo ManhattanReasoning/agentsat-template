@@ -59,7 +59,7 @@ The full register map, including `abort`, is in [`docs/register_map_v1.md`](docs
    git push origin submission-1
    ```
 
-   We build the exact commit the tag points to. A tag is read once, so moving it later does nothing; push a new tag instead. Your team gets one entry per UTC day; during the beta, it may enter again 3 hours after its last entry.
+   We build the exact commit the tag points to. A tag is read once, so moving it later does nothing; push a new tag instead. Your team gets one entry per UTC day; during the beta, it may enter again 3 hours after its last entry. An entry rejected at validation or build does not count against this limit; one that ends in an error does.
 5. We then run a pre-flight check in the evaluation image: build, timing, fit, register-map conformance, abort and correct answers.
 
 Your repository must be public at submission, and your results and bitstream are published.
