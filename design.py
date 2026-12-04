@@ -1,4 +1,4 @@
-"""FPSAT entry shell: the competition register map, version 1.
+"""AgentSAT entry shell: the competition register map, version 1.
 
 You do not need to edit this file. It implements the register map from
 docs/register_map_v1.md and connects it to your solver in `solver.py`.

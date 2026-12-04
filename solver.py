@@ -1,6 +1,6 @@
 """Your solver goes here.
 
-`design.py` implements the FPSAT register map (docs/register_map_v1.md) and
+`design.py` implements the AgentSAT register map (docs/register_map_v1.md) and
 talks to this module through the small interface below. Replace the body of
 `Solver.elaborate` with your design and keep the ports, the class name and the
 capacity constants. You can add other files, import them here, and list them in

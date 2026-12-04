@@ -2,7 +2,7 @@
 yaml_version: 1
 
 project:
-  title: "My FPSAT entry"
+  title: "My AgentSAT entry"
   author: "Your name"
   description: "One line about the solver."
   language: amaranth          # amaranth | verilog

@@ -1,163 +1,196 @@
-> Copy of the beta site's rules page, rules version 2026-11-18, for reading without a browser sign-in. If it differs from the site, the site is authoritative.
+> Exact copy of the rules the competition site serves at `/rules`. If it differs from the site, the site is authoritative.
 >
-> **During the beta, a team may enter again 3 hours after its last entry.** This replaces the limit of one entry per UTC day described below.
+> **Beta:** the per-instance limit is 200 s, and a team may enter again 3 hours after its last entry.
 
-Rules version 2026-11-18
+# AgentSAT Competition Rules, v1
 
-# Competition rules
+**Status:** draft for review. This is version 1 of the rules. It goes with version 1 of the [register map](register_map_v1.md); the page, the template, the register map and the runner all use the same version number. Items marked **TBD** are not decided yet and are listed in section 12.
 
-Website guide revision **2026-11-18**. Official results follow the merged backend rules and published campaign records, not a second frontend scoring implementation. Benchmark facts below come from the verified frozen packet. Policy changes are recorded in the dated changelog.
+## 1. Overview
 
-## 1. Task
+The Field Programmable Satisfiability Competition (AgentSAT) asks teams to design a SAT solver that runs entirely in the fabric of a Lattice ECP5-85F FPGA. An entry is a hardware design alone. It carries no host code. A competition runner, supplied by the organizers, parses each DIMACS instance, loads the clauses into the design through the competition-standard register map, starts the solve, and waits for the design to report SAT or UNSAT or for the time limit to pass. It then reads back any satisfying assignment and checks it against the original clauses.
 
-Entrants build a **standalone SAT solver on an FPGA**. The design may be written in Verilog or Amaranth and must implement the fixed board interface published with the competition harness: the runner loads an instance over the fixed SoC bus, starts the solve, and reads the result and status from the design. A submitted host-side solver is not part of the entry — all satisfiability reasoning happens in the FPGA fabric.
+Entries are ranked only on how they solve. Separately, teams may enter a judged Methods Award, which rewards how a design was built (section 9).
 
-- **One bitstream for all instances.** A single synthesized image must solve every instance of the round. Per-instance rebuilding, re-synthesis, or reconfiguration tailored to an instance is not allowed.
-- **Fixed interface and abort.** The design must implement the documented load/start/status/result protocol and must honor a hardware abort signal so the runner can enforce the per-instance time limit cleanly.
-- **Overclocking is allowed.** A design that misses timing at its declared clock is accepted and runs at that clock, labeled *overclocked* with the clock it ran at. It is scored like any other entry, so wrong answers cost what they always do (an invalid answer scores 2T; a wrong UNSAT is flagged in the public round and disqualifying in the final), and every board fault during its run counts against it: the board is reset and the instance counts as a time-out, never as a platform failure.
-- **60-minute build.** Synthesis, place, and route for the target device must complete within 60 minutes on the competition build host.
+## 2. Teams and registration
 
-## 2. Hardware and resource accounting
+- Participants register on the competition site, form a team, and link their repositories.
+- Each participant belongs to one team. Teams are tracked by GitHub account.
+- Eligibility beyond this: **TBD**.
 
-The target device is the **Lattice ECP5-85F** (ECP5-85F). Backend resource accounting is **entry-only usage over full-device totals**, excluding the fixed SoC. A report scoped `entry` is used directly; `soc-minus-baseline` is an approximate baseline subtraction performed by the backend and is labeled as such. The frontend never subtracts a shell estimate or substitutes CPU logical-memory figures for FPGA utilization.
+## 3. Entries and submission
 
-The four device totals used for every entry are:
+### 3.1 Entry contents
 
-- Logic (LUT/register pairs): 83640
-- Flip-flops: 83640
-- Block RAM (18 Kbit EBR): 208
-- DSP (18×18 multipliers): 156
+- An entry is a repository in the style of Tiny Tapeout. An `info.yaml` names the top module and lists the source files, and the organizers build every entry with the same fixed script. A template repository is provided.
+- Entries are written in **Verilog or Amaranth**.
+- Entries are **stand-alone solvers**. Software-hardware co-design is not allowed.
+- Each entry includes a **method disclosure** (section 3.2). It may also include a methods paper (section 9).
+- Entries may build on existing solvers if they cite the original work.
 
-An entry's **chip share** is the arithmetic mean of its four entry-used/full-device fractions:
+### 3.2 `info.yaml`
 
-chip share = ¼ · ( logic used / 83640 + FF used / 83640 + BRAM used / 208 + DSP used / 156 )
+```yaml
+yaml_version: 1
+project:
+  title: ...
+  author: ...
+  description: ...
+  language: verilog | amaranth
+  clock_hz: 100000000        # the design clock, in Hz
+  include_dirs: [rtl/include]   # optional; relative paths
+  disclosure:
+    method: hand | ai-assisted | agent-generated
+    models: [...]            # required unless method is "hand"
+    harness: ...             # required if method is "agent-generated"
+  methods_paper: docs/paper.pdf   # optional; enters the Methods Award
+username:
+  top_module: ...            # only needed when more than one module matches
+  sourcefiles: [rtl/top.v, rtl/mem.v]
+```
 
-- The solver runs on **its own clock**; the fixed SoC bus runs at 50 MHz. Solve time is measured by the SoC: it counts design-clock cycles from an accepted `START` to `DONE` or `REJECTED`, and divides the count by the achieved design clock (register map section 9). Official builds always include this counter. The campaign records its timing basis: `soc` for this cycle-counter timing, or `host` elapsed time, which is used only for a build without the counter. The frontend preserves these labels and recorded seconds; it does not derive new times from cycles.
-- There is **no off-chip memory** available to the solver beyond the fixed interface; clause storage lives in on-chip resources.
-- Logical clause-store budgets are capacity constraints, **not** device utilization. Missing resource reports and unknown timing/fit diagnostics stay unavailable, never zero or an invented validation failure. Resource-number repeatability remains an open backend policy item.
+- `include_dirs` paths are relative to the repository root and may use only letters, digits, `_`, `.`, `/` and `-`.
+- The build finds the top module as the one module whose ports match the register-map module contract exactly. `top_module` is needed only to choose between several that match.
+- **Memory initialization files are not supported in v1.** An entry that reads a data file at build time (for example Verilog `$readmemh`) will fail to build. Initial values go in the source: `initial` blocks in Verilog, or `Memory(init=...)` in Amaranth.
 
-## 3. Benchmark
+### 3.3 Submission process
 
-The benchmark holds 210 instances in 56 families, frozen in a published split policy:
+- A submission is a repository URL plus a commit SHA. Each submission gets a **receipt** with the SHA and a timestamp.
+- A team registers its public repository once. Pushing a tag that starts with `submission-` submits the commit the tag points to, and the site enters it, subject to the limits below. A tag is read once; to submit again, push a new tag.
+- **Waiting entries:** while a team's entry is waiting to be evaluated, a newer submission replaces its commit. The entry keeps its place in the queue and counts once against the limits. If several new tags are seen at once, the one with the highest number is kept.
+- **Early check:** a waiting entry is validated and checked for fit when it arrives, and rejected then if it fails.
+- A GitHub Action syncs the template repository with the site and runs a quick flight check that the interface is accepted.
+- **Entries:** at most one per day per team. **Updates:** unlimited before the submission deadline.
+- Submissions after the deadline are rejected; entries submitted before it are still evaluated. A tag counts from when the site sees it, which can be about a minute after it is pushed. The deadline is **TBD**.
+- Before an entry is built, it is validated: `info.yaml` must match the schema, the source files must exist, and the method disclosure must be present. A malformed entry is rejected with a reason.
 
-- **Public alpha set (70 instances):** 33 SAT / 37 UNSAT, tier sizes 6/24/23/17, 29 families. The manifest, checksums, and source evidence are published.
-- **Held-out final set (140 instances):** 66 SAT / 74 UNSAT, tier sizes 13/47/45/35, 36 families. Identities and labels remain with the organizers.
-- 9 families are shared between the two sets; the remaining families are disjoint.
+## 4. Technical requirements
 
-**Labels and checking.** The public answer store records each instance's expected label (`sat` or `unsat`). These are truth labels only: SAT labels are not stored witnesses, and UNSAT labels are not independent proof certificates. During evaluation, a reported SAT answer is accepted only when the entrant's returned model is checked against the original clauses; a reported UNSAT is checked against the known label — no new proofs are produced. The full v2 source release notes that 13 replacement UNSAT claims are independently uncertified; this qualification is carried with the data rather than resolved here. Source licenses are mixed and unchanged; this site neither clears redistribution rights nor certifies upstream labels.
+### 4.1 Hardware
 
-**Prior-public-data limitation.** The split policy itself records two limitations. First, the v2 corpus is already public: private final membership is recoverable as the public complement of that corpus, and family separation does not make the underlying data unseen. Second, clause shuffling is only cosmetic obfuscation — sorting clauses gives an easy order-independent fingerprint. The held-out final set therefore *limits but does not prevent* tuning to seen data; read alpha and final results with this limitation in mind.
+Entries run on Lattice ECP5-85F boards (LFE5UM5G-85F). Each board has a fixed LiteX SoC with a VexRiscv CPU, a LiteEth network stack and a Wishbone bus. The SoC uses 5,348 of 83,640 LUTs, 2,718 of 83,640 FFs, about 54 of 208 block RAMs (the firmware ROM included), 4 of 156 DSPs and 1 of 4 PLLs. An entry gets the rest:
 
-**Tiers.** Tier names are capacity classes — loose instance-size bands used for reporting — not difficulty ranks. A tier with no complete evidence shows a dash, never a zero score.
+| Resource | Chip total | Left to an entry |
+|---|---|---|
+| LUTs | 83,640 | 78,292 |
+| FFs | 83,640 | 80,922 |
+| Block RAMs | 208 | about 154 |
+| DSPs | 156 | 152 |
+| PLLs | 4 | 3 |
 
-## 4. Scoring
+The entry is a Wishbone B4 peripheral with a 2 KB register window (512 32-bit words). The SoC control plane runs at a fixed 50 MHz. The entry runs in its own clock domain at the frequency it declares in `info.yaml`, generated by the SoC's PLL. Boards are single-tenant: one design runs on a board at a time.
 
-- **Recorded solve time.** Campaign outcomes and seconds come from the backend runner, excluding instance loading and model readback. Timing basis is shown alongside the measurements, so host timing is not mislabeled as a SoC measurement.
-- **One run.** Each entry is evaluated in a single run per instance. Best-of repetitions are not selected, and rounds are never merged or averaged.
-- **Backend outcome authority.** The frontend does not reclassify a reported outcome at the time limit. The current backend contributes `min(time_s, T)` for `sat_ok`/`unsat_ok` with a recorded time, and `2T` otherwise. Each snapshot carries its declared limit; the default is 5000 s.
-- **PAR-2.** Backend-published PAR-2 and ranks are preserved, not reconstructed from rounded exports. A published full round has 70 instances for alpha or 140 for final. Incomplete or mismatched campaign exports are not silently treated as complete rounds.
+### 4.2 Toolchain
 
-### Per-instance outcomes
+Builds and the runner use one Docker image, frozen for the competition as `COMP_Image` and provided by the SDK. It contains Yosys 0.66 and nextpnr 0.10 (the oss-cad-suite release of 18 June 2026), LiteX and Amaranth. The image digest and the LiteX and Amaranth versions are **TBD** and will be pinned before launch. Builds run on AWS Fargate (x86-64, 4 vCPUs, 30 GB), up to seven at a time.
 
-| Outcome | Condition | Contribution | Consequence |
-|----|----|----|----|
-| Completed answer | Backend `sat_ok` or `unsat_ok`, with recorded time *t* | min(*t*, *T*) | Backend outcome and published score retained |
-| Timeout | No answer within 5000 s | 10000 s | — |
-| Unknown | Design reports it cannot decide | 10000 s | — |
-| Rejected | Design rejects the instance | 10000 s | Unsolved |
-| Skipped | Instance exceeds declared capacity; design was not started | 10000 s | No observed runtime is invented |
-| Invalid answer/status | Backend `invalid`, including an invalid model or malformed response | 10000 s | Unsolved |
-| Wrong UNSAT | UNSAT reported on a source-SAT instance, even if late | 10000 s | Alpha: flagged, ranked below all clean entries. Final: disqualified. |
-| Platform failure / unfinished campaign | No complete published round export | — | Not turned into invented solver results or penalties by this frontend |
+### 4.3 What a design must do
 
-Outcome classification and contributions (penalty = 10000 s, twice the 5000 s limit)
+- Fit on the ECP5-85F alongside the SoC.
+- Build with the frozen toolchain within **60 minutes** (this may change after the trial run).
+- Choose its own clock. **One bitstream must solve every instance.**
+- **Overclocking is allowed.** A design that misses timing at its declared clock is accepted and runs at that clock, labeled *overclocked* on the leaderboard and entry pages with the clock it ran at. It is scored like any other entry, so a wrong answer costs what it always does: an invalid answer or model scores 2T, and a wrong UNSAT is flagged in the public round and disqualifying in the final. Every board fault during an overclocked entry's run counts against the entry: the board is reset (re-flashed with the same build) and the instance counts as a time-out, never as a platform failure.
+- Implement the competition register map v1 exactly (see `register_map_v1.md`), including **abort**: a smoke test starts a solve, aborts it, and checks that the board returns to idle and solves a further instance, with no rebuild, so the runner can move past unsolved instances.
 
-Observed attempt seconds, cycles, timing basis, and penalty contributions remain distinct. A penalty is never plotted as a measured runtime. Final per-instance evidence remains organizer-held.
+### 4.4 Pre-flight check
 
-### Worked example
+The competition site runs a pre-flight check on a submission, in the evaluation image, and reports pass or fail for: build, timing (a miss is reported, and the entry goes ahead overclocked), fit alongside the SoC, register-map conformance, the abort smoke test, and correct answers.
 
-Suppose an entry's four contributions on a four-instance round are \[10 s, 20 s, timeout, skipped\]. Then:
+- The register-map checks use small built-in CNFs, including one SAT and one UNSAT instance.
+- An end-to-end check runs **one random SAT and one random UNSAT instance** from the public set.
+- How often a team may run pre-flight is **TBD** (see section 12).
 
-PAR-2 = (10 + 20 + 10000 + 10000) / 4 = 5007.5 s
+## 5. Running and measurement
 
-## 5. Ranking
+- **Boards:** seven ECP5-85F boards. **One entry runs on one board**, and up to seven entries run at once. All seven boards are reserved for the final round.
+- **Beta:** an entry runs on two boards at once, each with its own build of the same source, and up to two entries run at once. An entry may be submitted every 3 hours.
+- **Build:** every run on hardware uses a bitstream built from the entry's submitted source with the frozen toolchain. The nextpnr seed is **TBD**. Each build records the design hash, commit SHA, toolchain digest and versions, the clock achieved by the PLL, the board ID and the runner version.
+- **Time limit:** each instance has a limit of **T = 200 s** in the alpha round and **T = 1,000 s** in the final round (section 8). Time is measured by the SoC from the start of the solve to the moment the design reports SAT, UNSAT or rejection. It is cycles divided by the achieved design clock. Loading the clauses is not counted. If the cycle counter reads zero, the host's clock is never used in its place; it is treated as a board fault. A design that reaches the limit is aborted and the runner moves to the next instance.
+- **Runs:** each entry gets one run.
+- **Instances:** the held-out set is scrambled. The run order is **TBD**.
+- **Capacity:** the runner skips an instance that exceeds the design's declared capacity. It counts as unsolved.
+- **Board faults:** after any fault the runner reprograms the board and runs a known-good self-test of the SoC. If the self-test fails, the fault was the platform's, and the instance is rerun on a replacement board (at most three attempts). If it passes, the fault was the entry's (for example a hang, or abort not returning to idle), and the instance counts as a time-out. For an overclocked entry (section 4.3) every fault is the entry's, without a self-test.
+- **Recorded per instance:** status, cycle count and time, and the design's resource use. Every result also records the design hash, toolchain versions, clock, board ID and runner version, so any result can be traced to the exact design and tools that produced it.
+- **Access and limits:** a team may update its submission as often as it likes before the deadline, but only **one entry per team per UTC day** is evaluated (section 3.3). The 1,000 free credits are part of a participant's access to the platform itself: they come with the GitHub-linked platform account and cover that participant's own development builds there. The competition site does not meter or spend them. Through the site, entrants can run the pre-flight check and compete on the public set. They cannot run the held-out set before the final round.
 
-- **Dominance.** One entry dominates another when it is no worse on chip share and PAR-2 and strictly better on at least one. The backend computes fronts; the frontend does not recompute them from rounded exported coordinates or filtered views.
-- **Fronts, then speed.** Nondominated entries form F1, then F2, and so on. Backend-published rank/front values determine official ordering, with PAR-2 determining speed within a front. Neither axis is weighted against the other.
-- **Ties remain TBD.** The merged backend rules leave the sporting tie policy open. This frontend preserves the backend's published order and does not introduce shared competition ranks or its own tiebreaker. Exact fractions and shared ranks belong only to the separately labeled hypothetical illustrations.
-- **Alpha flagged group.** Backend `tainted` entries with wrong UNSAT are shown below clean entries, with their separately computed fronts labeled “Flagged Fn”.
-- **Final disqualification.** Backend `disqualified` entries are shown without a competitive rank or Pareto point. Their published aggregate diagnostics remain visible.
-- **Build diagnostics.** The frontend preserves backend eligibility and reports resource scope, fit/timing diagnostics, and missing measurements honestly. Unknown diagnostics do not trigger the obsolete whole-image frontend eligibility checks.
-- **Baselines.** Baseline entries are non-award reference FPGA entries (for example PigWeedSAT): they never affect competitor fronts or ranks and are listed separately with their correctness warnings. The downloadable CPU `baseline.original.csv` is separate original-order, conflict-capped context data — not a competition FPGA result and not a baseline entry.
-- **Rounds never blend.** Alpha and final have independent datasets, ranks, and denominators. Final ranking never incorporates alpha scores.
+## 6. Correctness
 
-### Campaign data interface
+- **SAT:** the model is checked against the original clauses.
+- **UNSAT:** every instance has a known result, and a UNSAT answer is accepted if the instance is UNSAT. No proofs are required.
+- **Wrong UNSAT:** in the final round the entry is **disqualified**. In the alpha round the entry is ranked below all clean solvers, and the instance is penalized at 2T.
+- **Unknown or invalid SAT:** an unknown result, or a SAT answer whose model is invalid, is penalized at 2T.
+- **Give-ups and instances that do not fit:** these are unsolved, not wrong.
 
-The static frontend accepts the real output of `backend/fpsat/leaderboard.py::write_results`: `leaderboard.json` plus `entries/<id>/{instances.csv,resources.json,build.json}`. Import a published round when building:
+## 7. Scoring and ranking
 
-    python3 -B Site/tools/build_site.py --alpha-campaign /path/to/published-alpha
-    python3 -B Site/tools/build_site.py --final-campaign /path/to/published-final
+Entries are scored on two axes, both lower-is-better.
 
-The adapter maps backend LUT counters to the frontend’s logic resource slot, preserves published PAR-2/ranks/fronts, and joins public alpha instance IDs to verified manifest size/order metadata. Runtime charts use only `instance`, `outcome`, and `time_s`, with `time_basis`, cycles, board, attempts, and retries retained as provenance. No solver needs conflict or learned-clause counters.
+**Latency.** PAR-2, as in the SAT Competition, averaged over the benchmark instances: the solve time for a solved instance, and 2T for any other, where T is the round's time limit (section 5).
 
-Alpha tier counts and mean penalized runtimes are derived from those public run records and verified manifest tiers; they are explanatory breakdowns, not replacements for the backend’s published overall score. Final tier breakdowns cannot be reconstructed from aggregate-only publication.
+**Resources.** `chip_share`, the mean of the fractions of the chip's resources the entry uses:
 
-Future API producers can serve the same generated `fpsat-leaderboard/1` objects at the frontend’s round-data URLs. Resource bars and Pareto plots use published utilization and scores; per-instance plots use observed seconds and original input clause counts. Missing author/disclosure metadata or unavailable tier breakdowns remain explicitly unavailable rather than fabricated. Final imports read aggregates and build/resource metadata only, never final CSV rows, journals, or private manifests; final per-instance charts are intentionally unavailable. Raw campaign files are not copied into the public build.
+```
+chip_share = 1/4 * ( LUTs/83,640 + FFs/83,640 + BRAMs/208 + DSPs/156 )
+```
 
-**Publication boundary.** Backend rules §11 describe publishing all per-instance results. This frontend deliberately retains the narrower final-data boundary: public final aggregates and build/resource provenance only; final identities, labels, and per-instance records remain organizer-held. This is a frontend publication restriction, not a claim that the backend omits those records.
+The counts come from the nextpnr utilization report for the entry alone, excluding the SoC.
 
-**CPU reference analytics.** The [capped CPU baselines](methodology.md) on the Methodology page use saved capped Kissat and MiniSat runs on the public 70-instance cohort, joined by instance identity and CNF hash. These original-order measurements mix historical/cache and native origins; they are not a controlled single-machine campaign or official submissions. Runtime plots use stable instance position and original input clause count, never learned or conflict clauses. Completed-only regression excludes capped attempts. Historical conflict counts remain descriptive values in the CPU source table only; no FPGA algorithm is required to report them. Missing wall times/model checks are not inferred.
+**Ranking.** The goal is the fastest solver that uses the chip efficiently. Entries are ranked by one score, lower is better:
 
-## 6. Submissions, disclosure, and the AI Methods Award
+```
+score = PAR-2 * (1 + chip_share)
+```
 
-### What an entry contains
+Speed counts most; between solvers of similar speed, the smaller one wins. An equal score goes to the lower PAR-2; entries equal on both share a rank. The leaderboard also shows the Pareto fronts of PAR-2 against `chip_share` (the first front holds every entry that no other entry beats on both, the second those left after removing the first, and so on); they do not set the rank. There is **one overall ranking**. The final ranking uses the held-out instances only.
 
-- **Source at submission.** The complete solver source must be available at submission time; the evaluated artifact is built from a pinned commit.
-- **Interface declaration.** An `info.yaml` at the repository root declares the design entry point, solver clock target, and the fixed-interface expectations used by the build harness.
-- **Method disclosure.** Each entry declares its authorship method — *manual*, *AI-assisted*, or *agent-generated* — with a plain-text summary. Models and harness details may be disclosed optionally. Reused solver implementations and IP must be cited.
+## 8. Rounds and timeline
 
-### AI Methods Award (optional, separate)
+- **Alpha round:** entries run on the public set (70 instances) with a live leaderboard. The per-instance time limit is T = 200 s. The alpha round gives no results beyond 200 s: testing a design on longer runs, up to the final's 1,000 s, is the team's responsibility.
+- **Final round:** entries run on the held-out set (140 instances) with a per-instance limit of T = 1,000 s, and this round decides the ranking. The final results also report how many instances each entry solved within shorter limits, from the same run; these counts do not affect the ranking. The public and held-out sets keep families together and keep similar ratios of tiers, SAT/UNSAT and difficulty.
+- **Dates:** registration opens, alpha round, submission deadline and results are all **TBD**.
 
-Entrants may additionally submit an AI Methods report of **at most 10 pages**, excluding references and appendices. Reports are reviewed on six categories, each scored 0–5: **Result, Agent contribution, Hardware insight, Generality, Explanation,** and **Reproducibility**.
+## 9. Methods Award
 
-The formula converting a Methods “Result” category score from leaderboard performance is **not yet specified** and will be published here before any Methods evaluation occurs. The Methods rubric is entirely separate from the implemented leaderboard: no Methods rankings are computed by this site, and Method scores never alter competition ranks.
+- **Eligibility:** AI-built entries only. The paper must accompany a valid final entry.
+- **Format:** an optional paper of at most 10 pages, excluding citations and appendix, on a novel approach to designing the solver with AI-generated or AI-assisted tooling.
+- **Prize:** Best Methods Paper Award.
+- **Judging:** by lab members. Each category below is scored 0 to 5.
 
-### Submitting, following, and cancelling an evaluation
+| Category | What it scores |
+|---|---|
+| Result | The entry's final-round outcome, calculated by a published formula rather than by judges |
+| Agent contribution | What the method adds over a stock agent, ideally shown by removing parts of it (an ablation) |
+| Hardware insight | How real synthesis and board feedback were used and what they taught |
+| Generality | Whether it applies beyond SAT or beyond this chip |
+| Explanation | Why the method works, not only what it did |
+| Reproducibility | Whether others can rerun it: prompts, seeds, logs, plus token, build and board-hour costs |
 
-A team registers its public repository on the [account page](https://agentsat-beta.fly.dev/account.html) (beta sign-in required) and submits by pushing a `submission-*` tag; the site checks for new tags every minute, and a team enters at most once per UTC day (during the beta: again 3 hours after its last entry). Entries are evaluated one at a time, oldest first. The account page shows the team's evaluation as it runs: each stage, every instance as it finishes, what each board is running, and any faults.
+## 10. Prizes
 
-**Cancelling.** A team can cancel its evaluation from the account page. A queued entry is withdrawn at once and the team may enter again that day. A running one stops after the instance it is on, frees its boards and is not scored; that day's entry stays used, so an evaluation cannot be restarted at will.
+First, second and third place awards for high scores, and the Best Methods Paper Award. Prize amounts and sponsors: **TBD**.
 
-## 7. Changelog
+## 11. Release and disclosure
 
-Website updates and material policy changes are recorded below, newest first; scoring rules are never silently altered.
+- Entries are released: participants make their repository public at submission.
+- All results are published, including the per-instance table, the Pareto front plot and the resource report for each entry. The final round's results are published when the round closes; its instances stay held out until then.
+- Bitstreams are released.
+- Results are archived with a DOI.
+- Every entry carries a method disclosure (section 3.2).
 
-### 2026-11-18 — overclocking, and cancelling an evaluation
+## 12. Open items
 
-A design that misses timing at its declared clock is no longer rejected: it runs at that clock, labeled *overclocked*, and every board fault during its run counts against it (the board is reset; the instance is a time-out). Wrong-answer penalties are unchanged. A team can cancel its evaluation: a queued entry is withdrawn and the day is given back; a running one stops after its current instance and is not scored, and the day stays used.
+| Item | Section |
+|---|---|
+| Eligibility rules | 2 |
+| Submission deadline, round dates, registration opening and results date | 3.3, 8 |
+| `COMP_Image` digest, and LiteX and Amaranth pins | 4.2 |
+| nextpnr seed for reproducible rebuilds | 5 |
+| How resource numbers are made repeatable: the same design gives LUT counts 17% apart between runs, even with a fixed seed. Options: median of several builds, LUTs from synthesis, or neither (see `platform_requirements.md` section 6, item 8) | 7 |
+| Run order of the held-out instances | 5 |
+| How often a team may run pre-flight | 4.4 |
+| Prize amounts and sponsors | 10 |
+| Contact and organizers | n/a |
 
-### 2026-11-11 — campaign-backed, algorithm-neutral analytics
+## 13. Changes
 
-Removed the conflict-count plot and shared the remaining runtime/instance-size plots with public FPGA solver entries. Added campaign-export ingestion, timing/resource provenance, and aggregate-only final publication. After reconciling the merged backend, adopted its entry-only resource accounting, recorded timing basis, and published ranks/scores; tie policy remains TBD rather than a frontend shared-rank promise. This supersedes the initial website scoring interpretation below. Backend and deployment code are unchanged.
-
-The frontend’s final aggregate-only publication boundary remains narrower than backend rules §11; backend-exported final per-instance records are not imported or exposed here. Alpha tier summaries are explanatory public-run breakdowns only.
-
-### 2026-11-11 — Pareto fronts tab
-
-Added a dedicated Pareto view with responsive axes, linked points, and front-then-speed ordering. Tooltip and table highlights stay synchronized across pointer, keyboard, and resize interactions. Escape dismisses the current tooltip; a new hover or focus starts another inspection. The CPU reference illustration uses saved public-70 timings, an explicit penalty model, and published hypothetical resource assumptions, clearly separated from measured FPGA results. Official scoring and publication boundaries are unchanged.
-
-### 2026-11-11 — CPU reference analytics
-
-Added an explicitly nonofficial capped-CPU preview, separate list/runtime-distribution views, linked solver details, and per-instance CPU/conflict/size analytics with completed-only regression. Competition scoring and final-data publication boundaries are unchanged.
-
-### 2026-11-11 — website presentation
-
-Added a composition table generated from the verified public benchmark metadata, a build-first local preview, and an integrated background light field. Dataset membership and scoring policy are unchanged.
-
-### 2026-11-08 — initial website policy interpretation (superseded)
-
-- Published the website statement of competition policy: front-then-speed Pareto selection with exact dominance and shared competition ranks.
-- Fixed whole-implemented-image resource accounting over the four full-device totals (83640 logic, 83640 FF, 208 BRAM, 156 DSP), with chip share as the mean of the four fractions.
-- Made the scoring boundary explicit: half-open success window below 5000 s, 10000 s penalty, single run, solve-only wall time, and complete tie-handling rules.
-- Defined the answer-access and publication boundary: public alpha labels are truth labels (not stored witnesses or independent UNSAT certificates); final publication is entry-level aggregates only, with per-instance final evidence organizer-held.
-- Corrected the benchmark qualification: the full v2 release includes 13 independently uncertified replacement UNSAT claims, and this qualification now travels with the published data.
+The rules are versioned. Changes after launch are published in a public changelog.
