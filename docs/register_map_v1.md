@@ -1,4 +1,4 @@
-# FPSAT Register Map, v1
+# AgentSAT Register Map, v1
 
 **Status:** draft for review. Version 1 of the competition-standard interface between an entry and the competition runner.
 
@@ -155,16 +155,19 @@ For each instance, the runner does the following.
 
 - `STATUS` reads 0, so `BUSY`, `DONE` and `REJECTED` are all 0.
 - All instance state is cleared: the loaded formula, learned clauses, the model position, and anything else that could change a later answer. A second instance must give the same answer as it would on a freshly programmed board.
+- Every random number generator is back at a fixed seed. It advances only as part of a solve, never while the design is idle, loading or waiting for the host.
 - `RESULT` and `INFO` read 0.
 - `MAGIC`, `VERSION` and the capacity registers are unchanged.
 
 The design SHOULD be idle within 1,000 design-clock cycles of the write. It MUST be idle before accepting a new `NVARS`, `NCLAUSES`, `NLITS` or `LOAD_DATA` write. The runner waits for `STATUS` to read 0 and, if it has not done so within 1 s, treats the board as failed (section 7).
 
+Two solves of one formula on one build therefore take the same number of cycles, whatever ran before and however long the host waited. The site checks this: after an entry's run it solves up to five SAT instances again, among those solved within 30 s, and compares the cycle counts. A difference over 0.1% is shown on the entry as not reproducible; it does not change the score.
+
 The pre-flight abort smoke test (start, abort, back to idle with no rebuild) checks this, and also solves a second instance afterwards.
 
 ## 6. Reset and board state
 
-A board is programmed with the entry's bitstream once per run, and the runner does not reprogram it between instances. Abort therefore carries the whole burden of isolating instances. Designs MUST NOT keep state between instances, for example learned clauses, phase or activity scores, that survives an `ABORT`.
+A board is programmed with the entry's bitstream once per run, and the runner does not reprogram it between instances. Abort therefore carries the whole burden of isolating instances. Designs MUST NOT keep state between instances, for example learned clauses, phase or activity scores, or the state of a random number generator, that survives an `ABORT`.
 
 ## 7. Invalid behavior
 
@@ -206,7 +209,8 @@ Solve time is measured by the SoC, outside the entry. The SoC's own module aroun
 - **Read:** the runner reads words 10-11 through the normal register path, after the counter has stopped, and while `BUSY` to enforce the limit. While the counter runs it uses the HI, LO, HI retry of section 3.8.
 - **Abort, then the next instance:** after an `ABORT` the runner waits until it reads `STATUS` idle before it loads and starts the next instance. The wrapper reads `STATUS` whenever the bus is free, so by the time that `START` arrives it has long since seen idle too, and the `START` is accepted.
 - **Time:** solve time in seconds is `cycles / f_design`. `f_design` is the achieved frequency of the design clock, which is what the PLL actually produces. It can differ from the requested frequency by up to the PLL solver's tolerance (about 1%), so the build MUST record the achieved frequency, not the requested one, in the build record (C4), and the runner MUST divide by that value. The platform reports it for every build, and a re-clocked variant of a build is named by its achieved rate.
-- **Limit:** the runner enforces the time limit `T` = 5,000 s by aborting once the counter reaches `T * f_design` cycles. Overshoot is the runner's polling delay, and a timed-out instance is scored as `T` regardless.
+- **Limit:** the runner enforces the round's time limit `T` (rules section 5) by aborting once the counter reaches `T * f_design` cycles. Overshoot is the runner's polling delay, and a timed-out instance is scored as `T` regardless.
+- **Zero count:** if the counter reads 0 when a solve ends or at the time limit, the runner records no time from its own clock; it treats this as a board fault (rules section 5).
 
 ### Testing the counter
 
@@ -225,12 +229,3 @@ seconds = app.solve_cycles() / app.design_clock_hz
 ```
 
 `app.solve_cycles()` reads words 10-11 with the section 3.8 retry. `app.design_clock_hz` is the achieved design clock that the platform reports for the build, and `app.has_solve_cycle_counter` says whether the build has the counter. `mrg job <id>` shows both. Setting `MRG_SOLVE_CYCLE_COUNTER=1` has the same effect as the option.
-
-## 10. Differences from PigWeedSAT
-
-PigWeedSAT (the baseline entry) implements a different register map, with config registers at words 2-11 and a memory window for loading. To enter, it is wrapped by an adapter that implements this map. That work is a later task, and it does not change this document.
-
-## 11. Changelog
-
-- **v1:** first draft. The solve-cycle counter lives in the SoC wrapper and counts design-clock cycles. It is read at words 10-11, which the wrapper answers itself. Time is `cycles / f_design`, with the achieved PLL frequency recorded at build time. `MODEL_DATA` is aliased across words 256-511 for bulk readback, as in PigWeedSAT.
-- **v1 clarifications (2026-11-29, no change to the map):** `STATUS` reads have no side effects (3.2). Section 9 now defines what counts as an accepted `START` (only the wrapper's own `STATUS` reads count) and how the runner orders an `ABORT` and the next `START`. The counter halves are not latched together, so live reads need the retry (3.8). The platform now implements the counter.

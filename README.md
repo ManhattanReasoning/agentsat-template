@@ -37,7 +37,7 @@ The full register map, including `abort`, is in [`docs/register_map_v1.md`](docs
 
 ## Things to know
 
-- **Abort must work.** The runner aborts a solve when the time limit passes. While `abort` is high you must drop all instance state, and then raise `idle`. The next instance must solve exactly as it would on a freshly programmed board.
+- **Abort must work.** The runner aborts a solve when the time limit passes. While `abort` is high you must drop all instance state, and then raise `idle`. The next instance must solve exactly as it would on a freshly programmed board. Every random number generator must go back to a fixed seed and advance only during a solve.
 - **One bitstream solves every instance.** There is no reconfiguration between instances.
 - **Your clock.** `clock_hz` in `info.yaml` is the frequency of the `sync` domain. The SoC generates it with a PLL. The PLL can land up to about 1% from your request, and time is measured on the clock that results.
 - **How time is measured.** The SoC counts design-clock cycles from your design accepting `START` until its `STATUS` shows `DONE` or `REJECTED`. Solve time is that count divided by the achieved clock. The counter lives outside your design, in words 10-11, which your design never sees. Official runs always build with it, so you need not do anything. Reading `STATUS` must have no side effects, because the SoC reads it continuously. To see the same numbers on your own builds, see "Testing the counter" in [`docs/register_map_v1.md`](docs/register_map_v1.md) (section 9).
